@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LifeBridge AI - Emergency Response & Disaster Assistant</title>
+  
+  <!-- Leaflet Map CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand-section">
+        <div class="brand-logo">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="white" stroke-width="3" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
+          </svg>
+        </div>
+        <div class="brand-title">LifeBridge AI</div>
+      </div>
+
+      <nav>
+        <ul class="nav-links">
+          <li>
+            <a href="#" class="nav-link active" data-tab="dashboard">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9"></rect>
+                <rect x="14" y="3" width="7" height="5"></rect>
+                <rect x="14" y="12" width="7" height="9"></rect>
+                <rect x="3" y="16" width="7" height="5"></rect>
+              </svg>
+              <span>Ops Dashboard</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="chat">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>AI Emergency Agent</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="shelter">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                <polyline points="9 22 9 12 15 12 15 22"></polyline>
+              </svg>
+              <span>Shelters & Roads</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="citizen">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span>Citizen Hub</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="aid">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                <line x1="12" y1="22.08" x2="12" y2="12"></line>
+              </svg>
+              <span>Aid & Volunteer</span>
+            </a>
+          </li>
+          <li>
+            <a href="#" class="nav-link" data-tab="playbook">
+              <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <span>First Aid Playbook</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar Footer Offline Switch -->
+      <div class="sidebar-footer">
+        <div class="offline-switch-container">
+          <span class="switch-label-title">COMMUNICATION LINK</span>
+          <div class="switch-wrapper">
+            <span id="satellite-status-label" style="color: var(--color-green); font-weight: 500;">Satellite: ONLINE</span>
+            <label class="switch">
+              <input type="checkbox" id="satellite-toggle" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Operational Workspace -->
+    <main class="main-workspace">
+      
+      <!-- Top Warning Header -->
+      <header class="alert-bar-container normal" id="active-alert-bar">
+        <div class="alert-bar-text" id="active-alert-text">
+          🟢 <strong>System Status:</strong> Normal operations active. Satellite nodes telemetry reports grid stable.
+        </div>
+        <div class="connection-status-pill" id="connection-indicator" style="font-size: 0.75rem; font-weight: 600; padding: 4px 8px; border-radius: 4px; background-color: rgba(48, 209, 88, 0.15); color: var(--color-green);">
+          📡 SATELLITE DISPATCH
+        </div>
+        <button class="sos-panic-btn" id="sos-trigger-btn">
+          <span class="sos-pulse-dot"></span>
+          <span>Trigger SOS</span>
+        </button>
+      </header>
+
+      <!-- Content Viewports -->
+      <section class="content-viewport">
+        
+        <!-- Tab 1: Dashboard View -->
+        <div class="tab-content active" id="dashboard-tab">
+          
+          <!-- Telemetry Dashboard Row -->
+          <div class="telemetry-row">
+            <div class="telemetry-tile">
+              <h4>Seismic Activity</h4>
+              <div class="telemetry-value" id="telemetry-seismic-val">0.1 Richter</div>
+              <div class="telemetry-chart-container">
+                <svg id="seismic-chart"></svg>
+              </div>
+            </div>
+            <div class="telemetry-tile">
+              <h4>Wind Velocity</h4>
+              <div class="telemetry-value" id="telemetry-wind-val">12 mph</div>
+              <div class="telemetry-chart-container">
+                <svg id="wind-chart"></svg>
+              </div>
+            </div>
+            <div class="telemetry-tile">
+              <h4>Water Level Sensor</h4>
+              <div class="telemetry-value" id="telemetry-water-val">1.2 m</div>
+              <div class="telemetry-chart-container">
+                <svg id="water-chart"></svg>
+              </div>
+            </div>
+            <div class="telemetry-tile">
+              <h4>Power Grid Status</h4>
+              <div class="telemetry-value" id="telemetry-power-val">100%</div>
+              <div class="telemetry-chart-container" style="display: flex; align-items: center; justify-content: center; height: 50px;">
+                <div class="progress-bar-bg" style="width: 80%; height: 10px;">
+                  <div class="progress-bar-fill active" style="width: 100%; height: 100%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Map and alert Feed grid -->
+          <div class="dashboard-grid">
+            
+            <!-- Map Container Widget -->
+            <div class="widget-card map-widget-container">
+              <div class="widget-title-area">
+                <h3>Live Situation Map</h3>
+                <div class="map-controls">
+                  <!-- Custom Simulator Panel floating on top of map -->
+                </div>
+              </div>
+              <div id="map"></div>
+              
+              <!-- Floating Simulator Control Widget -->
+              <div class="simulator-panel">
+                <span class="simulator-label">Crisis Simulator</span>
+                <select class="simulator-select" id="scenario-select">
+                  <option value="none">Normal Operations</option>
+                  <option value="flood">Flash Flooding</option>
+                  <option value="earthquake">Magnitude 7.1 Earthquake</option>
+                  <option value="cyclone">Category 3 Cyclone</option>
+                  <option value="accident">Industrial Gas Spill</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Operations Alert feed -->
+            <div class="widget-card">
+              <div class="widget-title-area">
+                <h3>Regional Alerts Feed</h3>
+              </div>
+              <div class="alert-feed-container" id="alert-feed">
+                <!-- Alerts dynamic list -->
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 2: AI Emergency Agent -->
+        <div class="tab-content" id="chat-tab">
+          <div class="chat-workspace">
+            
+            <div class="chat-sidebar">
+              <div class="chat-bot-details">
+                <div class="bot-avatar-container">
+                  <svg viewBox="0 0 24 24" width="32" height="32" stroke="white" stroke-width="2.5" fill="none">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                  </svg>
+                </div>
+                <h3>LifeBridge Assistant</h3>
+                <span class="bot-badge">Active Response Agent</span>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 10px; line-height: 1.4;">
+                  Our NLP Agent parses local shelter caches, hazard coordinates, first-aid directives, and provides access to audio synthesis protocols.
+                </p>
+              </div>
+
+              <div class="widget-card chat-suggestions-card">
+                <h4>Suggested Inquiries</h4>
+                <div class="chat-hints">
+                  <button class="chat-hint-btn" onclick="document.getElementById('agent-chat-input').value='Show shelters status'; document.getElementById('agent-chat-form').dispatchEvent(new Event('submit'))">
+                    🏥 List active shelters
+                  </button>
+                  <button class="chat-hint-btn" onclick="document.getElementById('agent-chat-input').value='Are the roads safe?'; document.getElementById('agent-chat-form').dispatchEvent(new Event('submit'))">
+                    🚧 Check roadway blockages
+                  </button>
+                  <button class="chat-hint-btn" onclick="document.getElementById('agent-chat-input').value='Show CPR steps'; document.getElementById('agent-chat-form').dispatchEvent(new Event('submit'))">
+                    🩺 Give CPR medical guide
+                  </button>
+                  <button class="chat-hint-btn" onclick="document.getElementById('agent-chat-input').value='Is my family safe?'; document.getElementById('agent-chat-form').dispatchEvent(new Event('submit'))">
+                    👪 Check on family status
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat message console -->
+            <div class="chat-main-area">
+              <div class="chat-header">
+                <span style="font-weight: 600; font-family: var(--font-display);">Direct Agent Uplink</span>
+                <span style="font-size: 0.75rem; color: var(--color-green); display: flex; align-items: center; gap: 5px;">
+                  <span class="pulse-red-dot" style="background-color: var(--color-green);"></span> NLP Engine Connected
+                </span>
+              </div>
+              <div class="chat-messages-container" id="agent-chat-messages">
+                <!-- Chat elements generated dynamically -->
+                <div class="chat-message agent">
+                  <div class="message-bubble">
+                    Hello! I am your LifeBridge AI emergency assistant. I'm connected to the satellite situational telemetry networks (Mumbai Division). Ask me anything about local shelters, first aid playbooks, family members, or road safety.
+                  </div>
+                  <div class="sender-label">LifeBridge Agent</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <form class="chat-input-form" id="agent-chat-form">
+                  <input type="text" class="chat-text-input" id="agent-chat-input" placeholder="Type your emergency query (e.g. 'Is WEH safe?', 'cpr guide', 'is Priya safe?')..." autocomplete="off">
+                  <button type="submit" class="btn btn-primary">Send Query</button>
+                </form>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Tab 3: Shelters & Roads Grid -->
+        <div class="tab-content" id="shelter-tab">
+          <div style="margin-bottom: 25px;">
+            <h2 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 5px;">Emergency Shelters Registry</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              Operational details, capacities, medical infrastructure, and remaining survival resource stocks at local shelters.
+            </p>
+          </div>
+
+          <div class="shelter-resources-grid" id="shelter-list-body">
+            <!-- Dynamically populated shelter cards -->
+          </div>
+
+          <div class="widget-card" style="margin-top: 30px;">
+            <div class="widget-title-area">
+              <h3>Road Network & Bridge Status</h3>
+            </div>
+            <div class="roads-table-container">
+              <table class="roads-table">
+                <thead>
+                  <tr>
+                    <th>Transit Corridor</th>
+                    <th>Safety Status</th>
+                    <th>Observer Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="roads-list-body">
+                  <!-- Dynamically populated road rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Citizen Hub (Reports & Family Net) -->
+        <div class="tab-content" id="citizen-tab">
+          <div style="margin-bottom: 25px;">
+            <h2 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 5px;">Citizen Action & Safety Hub</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              Submit crowdsourced hazard logs to warning dispatch centers, or ping family location telemetry.
+            </p>
+          </div>
+
+          <div class="citizen-grid">
+            <!-- Column 1: Hazard reporter -->
+            <div class="widget-card">
+              <div class="widget-title-area">
+                <h3>Report Local Danger / Blockage</h3>
+              </div>
+              <form id="hazard-report-form">
+                <div class="form-group">
+                  <label for="hazard-type">Hazard Classification</label>
+                  <select class="form-control" id="hazard-type">
+                    <option value="Flash Flooding">🌊 Flash Flooding / Water Accumulation</option>
+                    <option value="Fallen Trees / Debris">🌳 Road Blockage / Fallen Trees</option>
+                    <option value="Structure Damage">🏢 Structure Damage / Collapsed Building</option>
+                    <option value="Live Wires Exposed">⚡ Exposed Utility/Power Wires</option>
+                    <option value="Fire Breakout">🔥 Fire / Explosion Risk</option>
+                    <option value="Toxic Chemical Leak">☣️ Chemical Plume / Vapor Hazard</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="hazard-severity">Emergency Level</label>
+                  <select class="form-control" id="hazard-severity">
+                    <option value="medium">Yellow: Warning (Impedance)</option>
+                    <option value="high">Orange: High Risk (Significant Danger)</option>
+                    <option value="critical">Red: Critical/Severe (Life-Threatening)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="hazard-details">Witness Observations & Description</label>
+                  <textarea class="form-control" id="hazard-details" rows="4" placeholder="Describe size, specifics, exact indicators (e.g. 'Power line snapped onto road, sparking near water puddle. Vehicles turning back')..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 600; text-transform: uppercase;">Submit Report Broadcast</button>
+              </form>
+            </div>
+
+            <!-- Column 2: Family Safety Net -->
+            <div class="widget-card">
+              <div class="widget-title-area">
+                <h3>Family Beacon Tracker</h3>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 15px;">
+                Secure satellite tracker mapping family status, battery, and location. Click Locate to center map on coordinates.
+              </p>
+              <div class="family-list" id="family-list-container">
+                <!-- Dynamically populated family cards -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 5: Aid & Volunteer Dashboard -->
+        <div class="tab-content" id="aid-tab">
+          <div style="margin-bottom: 25px;">
+            <h2 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 5px;">Aid Logistics & Community Volunteer Console</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              Calculate supply kits, dispatch autonomous delivery drones, and accept local volunteer tasks.
+            </p>
+          </div>
+
+          <div class="aid-dispatch-grid" style="margin-bottom: 25px;">
+            <!-- Supply calculator -->
+            <div class="widget-card">
+              <div class="widget-title-area">
+                <h3>Emergency Supply Kit Generator</h3>
+              </div>
+              <div class="form-group">
+                <label for="supply-family-size">Household Size</label>
+                <select class="form-control" id="supply-family-size">
+                  <option value="1">1 Person</option>
+                  <option value="2">2 Persons</option>
+                  <option value="3">3 Persons</option>
+                  <option value="4">4 Persons</option>
+                  <option value="6">6 Persons</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="supply-disaster-type">Crisis Context</label>
+                <select class="form-control" id="supply-disaster-type">
+                  <option value="flood">Flood Inundation</option>
+                  <option value="earthquake">Earthquake Emergency</option>
+                  <option value="cyclone">Cyclone / Storm Surge</option>
+                </select>
+              </div>
+              <button class="btn btn-secondary" id="build-checklist-btn" style="width: 100%; font-weight: 600;">Generate Supply Checklist</button>
+              
+              <div id="checklist-output-container"></div>
+            </div>
+
+            <!-- Drone Request hub -->
+            <div class="widget-card">
+              <div class="widget-title-area">
+                <h3>Autonomous Drone Aid Dispatch</h3>
+              </div>
+              <p style="font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 15px;">
+                Request critical emergency aid drops (medical supplies, water purification, thermal packs) directly to your sector.
+              </p>
+              <form id="aid-request-form">
+                <div class="form-group">
+                  <label for="aid-items">Describe Urgent Items Requested</label>
+                  <input type="text" class="form-control" id="aid-items" placeholder="e.g. 'Insulin vial, Infant formula, sterile gauze packs'" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: 600;">Request Autonomous Air Drop</button>
+              </form>
+
+              <div id="aid-progress-container" style="display: none; margin-top: 20px; padding: 15px; border: 1px solid var(--border-color); border-radius: 8px; background-color: rgba(255,255,255,0.02);">
+                <h4 style="font-size: 0.85rem; margin-bottom: 10px; color: var(--color-blue); display: flex; align-items: center; gap: 5px;">
+                  <span class="pulse-red-dot" style="background-color: var(--color-blue);"></span> Air-Drop Mission in Progress
+                </h4>
+                <div class="progress-bar-bg" style="height: 8px; margin-bottom: 8px;">
+                  <div class="progress-bar-fill" style="width: 0%; height: 100%; background-color: var(--color-blue);"></div>
+                </div>
+                <div id="aid-status-text" style="font-size: 0.75rem; color: var(--text-secondary);">Matching drone...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Volunteer Console -->
+          <div class="widget-card">
+            <div class="widget-title-area">
+              <h3>Volunteer Responders Dispatch Console</h3>
+            </div>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 15px;">
+              Mobilize and support local relief centers. Accept tasks to deliver resources or clear transit lines.
+            </p>
+            <div class="task-list-flex" id="volunteer-task-list">
+              <!-- Dynamically populated volunteer tasks -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 6: First Aid Playbook -->
+        <div class="tab-content" id="playbook-tab">
+          <div style="margin-bottom: 25px;">
+            <h2 style="font-family: var(--font-display); font-weight: 700; margin-bottom: 5px;">First Aid & Survival Playbooks</h2>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              Step-by-step interactive survival cards. Press the audio synthesis button in the top right to listen to voice instructions aloud.
+            </p>
+          </div>
+
+          <div class="playbooks-container">
+            <div class="playbooks-sidebar">
+              <button class="playbook-trigger-btn active" data-playbook="cpr">🫀 CPR Protocol</button>
+              <button class="playbook-trigger-btn" data-playbook="bleeding">🩸 Heavy Bleeding</button>
+              <button class="playbook-trigger-btn" data-playbook="burns">🔥 Thermal Burns</button>
+              <button class="playbook-trigger-btn" data-playbook="earthquake">🧱 Earthquake Survival</button>
+              <button class="playbook-trigger-btn" data-playbook="flood">🌊 Flash Flood Safety</button>
+            </div>
+            <div id="active-playbook-display">
+              <!-- Default display container loaded in JS -->
+              <div class="playbook-view card-glass" style="padding: 20px; position: relative;">
+                <button class="chat-tts-btn playbook-tts" id="default-playbook-tts" title="Read Aloud" style="position: absolute; top: 15px; right: 15px;">
+                  <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                </button>
+                <span class="badge badge-orange" style="margin-bottom: 8px;">Life-Threatening</span>
+                <h3 style="color: #ffffff; margin-bottom: 15px;">CPR (Cardiopulmonary Resuscitation)</h3>
+                <ol class="playbook-steps-list" style="list-style: none; padding-left: 0; line-height: 1.8;">
+                  <li><strong>1.</strong> Ensure the scene is safe for you and the victim.</li>
+                  <li><strong>2.</strong> Check responsiveness: Tap their shoulder and shout, 'Are you okay?'.</li>
+                  <li><strong>3.</strong> Call 112 / 108 (National Emergency Helpline) and get an AED if available.</li>
+                  <li><strong>4.</strong> Check breathing: If not breathing or only gasping, start CPR immediately.</li>
+                  <li><strong>5.</strong> Compressions: Push hard and fast in the center of the chest (100–120 compressions per minute, 2 inches deep).</li>
+                  <li><strong>6.</strong> Give breaths: After 30 compressions, tilt the head back, pinch the nose, and give 2 rescue breaths (if trained). Repeat cycle (30:2).</li>
+                </ol>
+                <p style="font-size: 11px; color: #8e8e93; margin-top: 15px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 10px;">
+                  *Disclaimer: Emergency procedures for reference only. Call emergency services immediately.*
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Leaflet Map JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" 
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Local Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- Setup Default Playbook Voice synthesis button on load -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const defTts = document.getElementById("default-playbook-tts");
+      if (defTts) {
+        const agent = new EmergencyAgent();
+        defTts.addEventListener("click", () => {
+          const speakText = "CPR (Cardiopulmonary Resuscitation). Ensure the scene is safe for you and the victim. Check responsiveness: Tap their shoulder and shout, Are you okay? Call 112 or 108 and get an AED if available. Check breathing: If not breathing or only gasping, start CPR immediately. Compressions: Push hard and fast in the center of the chest. Give breaths: After 30 compressions, tilt the head back, pinch the nose, and give 2 rescue breaths.";
+          if (agent.isSpeaking) {
+            agent.stopSpeaking();
+            defTts.classList.remove("speaking");
+          } else {
+            defTts.classList.add("speaking");
+            agent.speak(
+              speakText,
+              null,
+              () => defTts.classList.remove("speaking"),
+              (err) => {
+                console.error(err);
+                defTts.classList.remove("speaking");
+              }
+            );
+          }
+        });
+      }
+    });
+  </script>
+
+</body>
+</html>
